@@ -1,4 +1,4 @@
-package com.shopeinfach.repository;
+package com.shopeinfach.identity.repository;
 
 import com.shopeinfach.identity.entity.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
