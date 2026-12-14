@@ -1,4 +1,4 @@
-package com.shopeinfach.inventory;
+package com.shopeinfach.inventory.repository;
 
 import com.shopeinfach.catalog.entity.Brand;
 import com.shopeinfach.catalog.entity.Category;
@@ -9,7 +9,6 @@ import com.shopeinfach.catalog.repository.CategoryRepository;
 import com.shopeinfach.catalog.repository.ProductRepository;
 import com.shopeinfach.catalog.repository.ProductVariantRepository;
 import com.shopeinfach.inventory.entity.Inventory;
-import com.shopeinfach.inventory.repository.InventoryRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
