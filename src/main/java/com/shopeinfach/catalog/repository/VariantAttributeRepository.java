@@ -9,10 +9,10 @@ import java.util.List;
 
 public interface VariantAttributeRepository extends JpaRepository<VariantAttribute, Long> {
 
-    List<VariantAttribute> findByVariant_Id(Long variantId);
+    List<VariantAttribute> findByProductVariant_Id(Long productVariantId);
 
     boolean existsByAttributeName(String attributeName);
 
-    void deleteByVariant_Id(Long variantId);
+    void deleteByProductVariant_Id(Long productVariantId);
 
 }

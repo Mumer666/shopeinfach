@@ -1,9 +1,12 @@
 package com.shopeinfach.catalog.entity;
 
+import com.shopeinfach.inventory.entity.Inventory;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "product_variants")
@@ -39,6 +42,15 @@ public class ProductVariant {
         this.sku = sku;
         this.price = price;
     }
+
+    @OneToMany(mappedBy = "productVariant", fetch = FetchType.LAZY)
+    private List<ProductImage> productImages = new ArrayList<>();
+
+    @OneToMany(mappedBy = "productVariant",  fetch = FetchType.LAZY)
+    private List<VariantAttribute> variantAttributes = new ArrayList<>();
+
+    @OneToOne(mappedBy = "productVariant", fetch = FetchType.LAZY)
+    private Inventory inventory;
 
     @PrePersist
     public void onCreate() {
@@ -93,5 +105,36 @@ public class ProductVariant {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public List<ProductImage> getProductImages() {
+        return productImages;
+    }
+
+    public List<VariantAttribute> getVariantAttributes() {
+        return variantAttributes;
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public void addProductImage(ProductImage productImage) {
+        this.productImages.add(productImage);
+        productImage.setProductVariant(this);
+        productImage.setProduct(this.getProduct());
+    }
+
+    public void addVariantAttribute(VariantAttribute variantAttribute) {
+        this.variantAttributes.add(variantAttribute);
+        variantAttribute.setProductVariant(this);
+    }
+
+
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+        if(inventory != null && inventory.getProductVariant() != null) {
+            inventory.setProductVariant(this);
+        }
     }
 }

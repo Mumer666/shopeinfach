@@ -4,6 +4,8 @@ package com.shopeinfach.catalog.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -44,6 +46,12 @@ public class Product {
         this.category = category;
         this.brand = brand;
     }
+
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
+    private List<ProductVariant> productVariants =  new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
+    private List<ProductImage> productImages = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
@@ -107,4 +115,24 @@ public class Product {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public List<ProductVariant> getProductVariants() {
+        return productVariants;
+    }
+
+    public List<ProductImage> getProductImages() {
+        return productImages;
+    }
+
+    public void addProductVariant(ProductVariant productVariant) {
+        this.productVariants.add(productVariant);
+        productVariant.setProduct(this);
+    }
+
+    public void addProductImage(ProductImage productImage) {
+        this.productImages.add(productImage);
+        productImage.setProduct(this);
+    }
+
+
 }

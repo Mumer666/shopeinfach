@@ -2,6 +2,9 @@ package com.shopeinfach.catalog.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "brands")
 public class Brand {
@@ -25,6 +28,9 @@ public class Brand {
         this.name = name;
         this.description = description;
     }
+
+    @OneToMany(mappedBy = "brand", fetch = FetchType.LAZY)
+    private List<Product> products = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -52,5 +58,14 @@ public class Brand {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void addProduct(Product product) {
+        this.products.add(product);
+        product.setBrand(this);
     }
 }

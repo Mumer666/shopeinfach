@@ -20,7 +20,7 @@ public class VariantAttribute {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "variant_id", nullable = false)
-    private ProductVariant variant;
+    private ProductVariant productVariant;
 
     @Column(name = "attribute_name", length = 100, unique = true)
     private String attributeName;
@@ -30,8 +30,8 @@ public class VariantAttribute {
 
     public VariantAttribute() {}
 
-    public VariantAttribute(ProductVariant variant, String attributeName, String attributeValue) {
-        this.variant = variant;
+    public VariantAttribute(ProductVariant productVariant, String attributeName, String attributeValue) {
+        this.productVariant = productVariant;
         this.attributeName = attributeName;
         this.attributeValue = attributeValue;
     }
@@ -40,12 +40,12 @@ public class VariantAttribute {
         return id;
     }
 
-    public ProductVariant getVariant() {
-        return variant;
+    public ProductVariant getProductVariant() {
+        return productVariant;
     }
 
-    public void setVariant(ProductVariant variant) {
-        this.variant = variant;
+    public void setProductVariant(ProductVariant productVariant) {
+        this.productVariant = productVariant;
     }
 
     public String getAttributeName() {

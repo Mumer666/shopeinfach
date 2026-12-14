@@ -65,10 +65,10 @@ public class VariantAttributeRepositoryTest {
         variantAttributeRepository.save(variantAttribute2);
         variantAttributeRepository.save(variantAttribute3);
 
-        List<VariantAttribute> listVariantAttributes = variantAttributeRepository.findByVariant_Id(productVariantId);
+        List<VariantAttribute> listVariantAttributes = variantAttributeRepository.findByProductVariant_Id(productVariantId);
         assertThat(listVariantAttributes).isNotNull();
         assertThat(listVariantAttributes.size()).isEqualTo(3);
-        assertThat(listVariantAttributes.getFirst().getVariant().getProduct().getName()).isEqualTo("SGS25");
+        assertThat(listVariantAttributes.getFirst().getProductVariant().getProduct().getName()).isEqualTo("SGS25");
     }
 
 }

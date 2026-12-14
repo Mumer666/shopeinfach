@@ -42,6 +42,9 @@ public class Category {
         this.description = description;
     }
 
+    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
+    private List<Product> products = new ArrayList<>();
+
     public String getName() {
         return name;
     }
@@ -89,5 +92,14 @@ public class Category {
     @PrePersist
     public void onCreate() {
         this.createdAt = LocalDateTime.now();
+    }
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void addProduct(Product product) {
+        this.products.add(product);
+        product.setCategory(this);
     }
 }
