@@ -89,6 +89,11 @@ public class Cart {
         return cartItems;
     }
 
+    public void addCartItem(CartItem cartItem) {
+        this.cartItems.add(cartItem);
+        cartItem.setCart(this);
+    }
+
     public LocalDateTime getExpiryDate() {
         return expiryDate;
     }
