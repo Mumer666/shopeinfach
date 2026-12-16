@@ -101,7 +101,7 @@ public class CartService {
         int newQuantity =  quantity;
 
         if(existingCartItem != null){
-            newQuantity += existingCartItem.getQuantity() + quantity;
+            newQuantity += existingCartItem.getQuantity();
         }
 
         validateStock(productVariant, newQuantity);
@@ -113,7 +113,7 @@ public class CartService {
 
 
 
-        CartItem newCartItem = cartItemRepository.save(new CartItem(cart, productVariant, quantity));
+        CartItem newCartItem = new CartItem(cart, productVariant, quantity);
         cart.addCartItem(newCartItem);
 
         return cartItemRepository.save(newCartItem);
