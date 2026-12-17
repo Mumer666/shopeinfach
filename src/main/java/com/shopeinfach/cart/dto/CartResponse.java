@@ -5,6 +5,7 @@ import java.util.List;
 
 public record CartResponse(
         Long cartId,
+        String guestToken,
         List<CartItemResponse> items,
         Integer totalQuantity,
         BigDecimal subTotal
