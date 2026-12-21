@@ -7,6 +7,7 @@ import com.shopeinfach.cart.repository.CartItemRepository;
 import com.shopeinfach.cart.repository.CartRepository;
 import com.shopeinfach.catalog.entity.ProductVariant;
 import com.shopeinfach.catalog.repository.ProductVariantRepository;
+import com.shopeinfach.common.exception.GuestCartExpiredException;
 import com.shopeinfach.identity.repository.UserRepository;
 import com.shopeinfach.inventory.entity.Inventory;
 import com.shopeinfach.inventory.repository.InventoryRepository;
@@ -16,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -46,9 +48,11 @@ public class CartServiceTest {
     //         Private Helper Method
     //------------------------------------------
 
+    private final String GUEST_TOKEN = "guest-token-123";
+
 
     private Cart createGuestCart(){
-        Cart cart = spy(new Cart("guest-token-123"));
+        Cart cart = spy(new Cart(GUEST_TOKEN));
 
         doReturn(1L).when(cart).getId();
 
@@ -137,5 +141,26 @@ public class CartServiceTest {
 
 
         assertThatThrownBy(() -> cartService.addItemToCart(cart, 10L, 30)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldRejectExpiredGuestCart() {
+
+        Cart cart = new Cart(GUEST_TOKEN);
+
+        cart.setExpiryDate(
+                LocalDateTime.now().minusDays(1)
+        );
+
+        when(cartRepository.findByGuestToken(GUEST_TOKEN))
+                .thenReturn(Optional.of(cart));
+
+        assertThatThrownBy(() ->
+                cartService.getGuestCart(GUEST_TOKEN)
+        )
+                .isInstanceOf(GuestCartExpiredException.class)
+                .hasMessage("Guest cart has expired");
+
+        verify(cartRepository).findByGuestToken(GUEST_TOKEN);
     }
 }

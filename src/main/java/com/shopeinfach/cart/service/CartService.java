@@ -7,6 +7,7 @@ import com.shopeinfach.cart.repository.CartItemRepository;
 import com.shopeinfach.cart.repository.CartRepository;
 import com.shopeinfach.catalog.entity.ProductVariant;
 import com.shopeinfach.catalog.repository.ProductVariantRepository;
+import com.shopeinfach.common.exception.GuestCartExpiredException;
 import com.shopeinfach.identity.entity.User;
 import com.shopeinfach.identity.repository.UserRepository;
 import com.shopeinfach.inventory.entity.Inventory;
@@ -15,6 +16,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -27,6 +29,8 @@ public class CartService {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final InventoryRepository inventoryRepository;
+
+    private static final int GUEST_CART_EXPIRATION_DAYS = 30;
 
     public  CartService(CartRepository cartRepository, UserRepository userRepository, ProductVariantRepository productVariantRepository, CartItemRepository cartItemRepository, InventoryRepository inventoryRepository) {
         this.cartRepository = cartRepository;
@@ -55,13 +59,19 @@ public class CartService {
     public Cart createGuestCart() {
         String guestToken = UUID.randomUUID().toString();
         Cart cart = new Cart(guestToken);
+        cart.setExpiryDate(LocalDateTime.now().plusDays(GUEST_CART_EXPIRATION_DAYS));
         return cartRepository.save(cart);
     }
 
     public Cart getGuestCart(String guestToken){
         validateGuestToken(guestToken);
-        return cartRepository.findByGuestToken(guestToken)
+        Cart cart = cartRepository.findByGuestToken(guestToken)
                 .orElseThrow(() -> new  EntityNotFoundException("Guest token not found " + guestToken));
+        if(cart.getExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new GuestCartExpiredException();
+        }
+
+        return cart;
     }
 
 

@@ -68,6 +68,12 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", request.getRequestURI(), null);
     }
 
+    // expired resource 410 gone
+    @ExceptionHandler(GuestCartExpiredException.class)
+    public ResponseEntity<ApiErrorResponse> handleGuestCartExpiredException(GuestCartExpiredException e, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.GONE, e.getMessage(), request.getRequestURI(), null);
+    }
+
 
 
     // -------------------------------------------

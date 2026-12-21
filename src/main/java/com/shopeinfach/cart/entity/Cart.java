@@ -36,6 +36,10 @@ public class Cart {
 
     public Cart() {}
 
+    public void setExpiryDate(LocalDateTime expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
     public Cart(User user) {
         this.user = user;
     }
