@@ -203,4 +203,35 @@ public class CartControllerTest {
                 anyString(), anyLong(), anyInt()
         );
     }
+
+    @Test
+    void shouldReturnValidationErrorWhenQuantityIsZero() throws Exception {
+
+        String requestBody = """
+            {
+                "variantId": 10,
+                "quantity": 0
+            }
+            """;
+
+        mockMvc.perform(
+                        post("/api/v1/cart/guest/items")
+                                .header("X-Guest-Token", GUEST_TOKEN)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody)
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message")
+                        .value("request validation failed"))
+                .andExpect(jsonPath("$.validationErrors.quantity")
+                        .value("Quantity must be greater than zero"))
+                .andExpect(jsonPath("$.path")
+                        .value("/api/v1/cart/guest/items"));
+
+        verify(cartService, never()).addItemToGuestCart(
+                anyString(), anyLong(), anyInt()
+        );
+    }
 }
