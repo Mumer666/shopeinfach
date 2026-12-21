@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @DataJpaTest
@@ -31,5 +33,40 @@ public class CartRepositoryTest {
 
         assertThat(savedCart).isNotNull();
         assertThat(savedCart.getUser().getFirstName()).isEqualTo(user.getFirstName());
+    }
+
+    @Test
+    void shouldDeleteOnlyExpiredGuestCarts() {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Cart expiredCart = new Cart("expired-token");
+        expiredCart.setExpiryDate(now.minusDays(1));
+
+        Cart validCart = new Cart("valid-token");
+        validCart.setExpiryDate(now.plusDays(10));
+
+        Cart legacyCart = new Cart("legacy-token");
+        // No expiration date
+
+        cartRepository.save(expiredCart);
+        cartRepository.save(validCart);
+        cartRepository.save(legacyCart);
+
+        cartRepository.flush();
+
+        int deletedCount =
+                cartRepository.deleteExpiredGuestCarts(now);
+
+        assertThat(deletedCount).isEqualTo(1);
+
+        assertThat(cartRepository.findById(expiredCart.getId()))
+                .isEmpty();
+
+        assertThat(cartRepository.findById(validCart.getId()))
+                .isPresent();
+
+        assertThat(cartRepository.findById(legacyCart.getId()))
+                .isPresent();
     }
 }
