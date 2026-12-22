@@ -141,7 +141,7 @@ public class CartServiceTest {
         mockInventory(10);
 
 
-        assertThatThrownBy(() -> cartService.addItemToCart(cart, 10L, 30)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cartService.addItemToCart(cart, 10L, 30)).isInstanceOf(InsufficientStockException.class);
     }
 
     @Test
