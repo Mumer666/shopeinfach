@@ -8,6 +8,7 @@ import com.shopeinfach.cart.repository.CartRepository;
 import com.shopeinfach.catalog.entity.ProductVariant;
 import com.shopeinfach.catalog.repository.ProductVariantRepository;
 import com.shopeinfach.common.exception.GuestCartExpiredException;
+import com.shopeinfach.common.exception.InsufficientStockException;
 import com.shopeinfach.identity.entity.User;
 import com.shopeinfach.identity.repository.UserRepository;
 import com.shopeinfach.inventory.entity.Inventory;
@@ -247,7 +248,7 @@ public class CartService {
                 .orElseThrow(() -> new EntityNotFoundException("Inventory not found for productVariant " + productVariant.getId()));
 
         if(newQuantity > inventory.getAvailableQuantity()){
-            throw new IllegalArgumentException("Insufficient stock. Available quantity: " + inventory.getAvailableQuantity());
+            throw new InsufficientStockException("Insufficient stock. Available quantity: " + inventory.getAvailableQuantity());
         }
     }
 

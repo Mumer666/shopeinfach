@@ -8,6 +8,7 @@ import com.shopeinfach.cart.repository.CartRepository;
 import com.shopeinfach.catalog.entity.ProductVariant;
 import com.shopeinfach.catalog.repository.ProductVariantRepository;
 import com.shopeinfach.common.exception.GuestCartExpiredException;
+import com.shopeinfach.common.exception.InsufficientStockException;
 import com.shopeinfach.identity.repository.UserRepository;
 import com.shopeinfach.inventory.entity.Inventory;
 import com.shopeinfach.inventory.repository.InventoryRepository;
@@ -62,16 +63,16 @@ public class CartServiceTest {
 
     private ProductVariant createProductVariant(){
         ProductVariant productVariant = mock(ProductVariant.class);
-        when(productVariant.getId()).thenReturn(10L);
-        when(productVariant.isActive()).thenReturn(true);
+        lenient().when(productVariant.getId()).thenReturn(10L);
+        lenient().when(productVariant.isActive()).thenReturn(true);
         return productVariant;
     }
 
     private void mockInventory(int availableQuantity){
         Inventory inventory = mock(Inventory.class);
 
-        when(inventory.getAvailableQuantity()).thenReturn(availableQuantity);
-        when(inventoryRepository.findByProductVariant_Id(10L)).thenReturn(Optional.of(inventory));
+        lenient().when(inventory.getAvailableQuantity()).thenReturn(availableQuantity);
+        lenient().when(inventoryRepository.findByProductVariant_Id(10L)).thenReturn(Optional.of(inventory));
     }
 
 
@@ -162,5 +163,56 @@ public class CartServiceTest {
                 .hasMessage("Guest cart has expired");
 
         verify(cartRepository).findByGuestToken(GUEST_TOKEN);
+    }
+
+    @Test
+    public void shouldRejectGuestCartItemsWhenStockIsInsufficient() {
+        Cart cart = createGuestCart();
+        cart.setExpiryDate(LocalDateTime.now().plusDays(10));
+        when(cartRepository.findByGuestToken(GUEST_TOKEN)).thenReturn(Optional.of(cart));
+        ProductVariant productVariant = createProductVariant();
+        when(productVariantRepository.findById(productVariant.getId())).thenReturn(Optional.of(productVariant));
+        mockInventory(5);
+        Inventory inventory = inventoryRepository.findByProductVariant_Id(productVariant.getId()).orElse(null);
+        assertThatThrownBy(() -> cartService.addItemToGuestCart(cart.getGuestToken(),productVariant.getId(),10))
+                .isInstanceOf(InsufficientStockException.class)
+                .hasMessageContaining("Insufficient stock. Available quantity: " + inventory.getAvailableQuantity());
+
+
+    }
+
+    @Test
+    public void shouldRejectUpdatingItemFromAnotherCart()
+    {
+        Cart cart1 = spy(new Cart("guest1"));
+        Cart cart2 = spy(new Cart("guest2"));
+        cart1.setExpiryDate(LocalDateTime.now().plusDays(10));
+        cart2.setExpiryDate(LocalDateTime.now().plusDays(10));
+
+        lenient().doReturn(1L).when(cart1).getId();
+        lenient().doReturn(2L).when(cart2).getId();
+
+        lenient().when(cartRepository.findByGuestToken(cart1.getGuestToken())).thenReturn(Optional.of(cart1));
+        lenient().when(cartRepository.findByGuestToken(cart2.getGuestToken())).thenReturn(Optional.of(cart2));
+
+        ProductVariant productVariant = createProductVariant();
+
+
+
+        lenient().when(productVariantRepository.findById(productVariant.getId())).thenReturn(Optional.of(productVariant));
+
+        mockInventory(10);
+        CartItem cartItem1 = spy(new CartItem(cart1, productVariant, 1));
+        CartItem cartItem2 = spy(new CartItem(cart2, productVariant, 2));
+
+        lenient().doReturn(11L).when(cartItem1).getId();
+        lenient().doReturn(21L).when(cartItem2).getId();
+
+        lenient().when(cartItemRepository.findById(cartItem1.getId())).thenReturn(Optional.of(cartItem1));
+        lenient().when(cartItemRepository.findById(cartItem2.getId())).thenReturn(Optional.of(cartItem2));
+
+        assertThatThrownBy(() -> cartService.updateGuestCartItemQuantity(cart1.getGuestToken(),cartItem2.getId(), 3))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Cart item does not belong to this cart");
     }
 }

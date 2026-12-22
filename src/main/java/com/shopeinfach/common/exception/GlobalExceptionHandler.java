@@ -74,7 +74,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.GONE, e.getMessage(), request.getRequestURI(), null);
     }
 
-
+    // insufficient stock 409
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ApiErrorResponse> handleInsufficientStockException(InsufficientStockException e, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, e.getMessage(), request.getRequestURI(), null);
+    }
 
     // -------------------------------------------
     //      RESPONSE BUILDER HELPER METHOD
