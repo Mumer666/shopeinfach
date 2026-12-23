@@ -1,4 +1,4 @@
-package com.shopeinfach.wishlist;
+package com.shopeinfach.wishlist.repository;
 
 import com.shopeinfach.catalog.entity.Brand;
 import com.shopeinfach.catalog.entity.Category;
@@ -10,8 +10,6 @@ import com.shopeinfach.identity.entity.User;
 import com.shopeinfach.identity.repository.UserRepository;
 import com.shopeinfach.wishlist.entity.Wishlist;
 import com.shopeinfach.wishlist.entity.WishlistItem;
-import com.shopeinfach.wishlist.repository.WishlistItemRepository;
-import com.shopeinfach.wishlist.repository.WishlistRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;

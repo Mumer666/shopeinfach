@@ -34,6 +34,9 @@ public class Wishlist {
         this.user = user;
     }
 
+    public List<WishlistItem> getWishlistItems() {
+        return wishlistItems;
+    }
 
     public void addWishlistItem(WishlistItem wishlistItem) {
         this.wishlistItems.add(wishlistItem);
