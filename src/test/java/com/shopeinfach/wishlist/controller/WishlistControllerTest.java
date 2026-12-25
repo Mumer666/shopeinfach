@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -40,6 +41,7 @@ public class WishlistControllerTest {
     private final Long wishlistItemId = 20L;
 
     private WishlistResponse wishlistResponse;
+    private WishlistResponse emptyWishlistResponse;
 
     @BeforeEach
     void setUp() {
@@ -61,6 +63,11 @@ public class WishlistControllerTest {
                 wishlistId,
                 List.of(wishlistItemResponse)
         );
+
+        emptyWishlistResponse = new WishlistResponse(
+                wishlistId,
+                List.of()
+        );
     }
 
 
@@ -78,6 +85,65 @@ public class WishlistControllerTest {
                 .andExpect(jsonPath("$.wishlistItemResponse[0].productSummaryResponse.productId").value(productId));
 
         verify(wishlistFacade, times(1)).createWishlist(userId);
+    }
+
+    @Test
+    public void shouldAddProductInWishlist() throws Exception {
+
+        when(wishlistFacade.createWishlist(userId)).thenReturn(wishlistResponse);
+        when(wishlistFacade.addProductToWishlist(userId, productId)).thenReturn(wishlistResponse);
+
+        String requestBody = """
+                {
+                    "productId" : 10
+                }
+                """;
+
+        mockMvc.perform(post("/api/v1/wishlist/items")
+                        .with(authentication(authenticatedUser()))
+                                .with(org.springframework.security.test
+                                        .web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors
+                                        .csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.wishlistId").value(wishlistId))
+                .andExpect(jsonPath("$.wishlistItemResponse.length()").value(1))
+                .andExpect(jsonPath("$.wishlistItemResponse[0].wishlistItemId").value(wishlistItemId))
+                .andExpect(jsonPath("$.wishlistItemResponse[0].productSummaryResponse.productId").value(productId));
+
+        verify(wishlistFacade, times(1)).addProductToWishlist(userId, productId);
+    }
+
+    @Test
+    public void shouldRemoveProductFromWishlist() throws Exception {
+        when(wishlistFacade.createWishlist(userId)).thenReturn(wishlistResponse);
+        when(wishlistFacade.removeProductFromWishlist(userId, productId)).thenReturn(emptyWishlistResponse);
+
+        mockMvc.perform(delete("/api/v1/wishlist/items/10")
+                        .with(authentication(authenticatedUser()))
+                .with(org.springframework.security.test
+                        .web.servlet.request
+                        .SecurityMockMvcRequestPostProcessors
+                        .csrf()))
+                .andExpect(status().isOk());
+
+        verify(wishlistFacade, times(1)).removeProductFromWishlist(userId, productId);
+    }
+
+
+    @Test
+    public void shouldClearWishlist() throws Exception {
+        when(wishlistFacade.createWishlist(userId)).thenReturn(wishlistResponse);
+        when(wishlistFacade.clearWishlist(userId)).thenReturn(emptyWishlistResponse);
+
+        mockMvc.perform(delete("/api/v1/wishlist/items")
+                .with(authentication(authenticatedUser()))
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().isOk());
+
+        verify(wishlistFacade, times(1)).clearWishlist(userId);
     }
 
 }
