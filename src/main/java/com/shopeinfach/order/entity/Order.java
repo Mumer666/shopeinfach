@@ -21,7 +21,7 @@ public class Order {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private User userId;
+    private User user;
 
     @Column(name = "guest_token", length = 255)
     private String guestToken;
@@ -62,9 +62,9 @@ public class Order {
 
     public Order() {}
 
-    public Order(String orderNumber, User userId, String guestToken, String customerEmail, OrderStatus status, BigDecimal subtotal, BigDecimal shippingAmount, BigDecimal discountAmount, BigDecimal totalAmount) {
+    public Order(String orderNumber, User user, String guestToken, String customerEmail, OrderStatus status, BigDecimal subtotal, BigDecimal shippingAmount, BigDecimal discountAmount, BigDecimal totalAmount) {
         this.orderNumber = orderNumber;
-        this.userId = userId;
+        this.user = user;
         this.guestToken = guestToken;
         this.customerEmail = customerEmail;
         this.status = status;
@@ -112,12 +112,12 @@ public class Order {
         this.orderNumber = orderNumber;
     }
 
-    public User getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(User userId) {
-        this.userId = userId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public String getGuestToken() {
